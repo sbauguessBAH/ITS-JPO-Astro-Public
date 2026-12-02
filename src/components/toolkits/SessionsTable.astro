@@ -1,0 +1,172 @@
+---
+export interface ToolkitSession {
+  time: string;
+  presenter?: string;
+  session?: string;
+  title: string;
+  href?: string;
+  location: string;
+}
+
+export interface ToolkitSessionDay {
+  weekday: string;
+  date: string;
+  sessions: ToolkitSession[];
+}
+
+interface Props {
+  days: ToolkitSessionDay[];
+  title?: string;
+  description?: string;
+  class?: string;
+}
+
+const {
+  days,
+  title = "ITS JPO Sessions and Committee Meetings",
+  description = "The ITS JPO Programs will be delivering Program updates or presenting at the following sessions and committee meetings",
+  class: className,
+} = Astro.props;
+---
+
+<div class:list={["kit-sessions", className]} role="region" aria-label={title} tabindex="0">
+  <table>
+    <caption>
+      <strong>{title}</strong>
+      {description && <span>{description}</span>}
+    </caption>
+    <colgroup>
+      <col class="kit-sessions-time" />
+      <col class="kit-sessions-details" />
+      <col class="kit-sessions-location" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">TIME</th>
+        <th scope="col">SESSION or COMMITTEE MEETING</th>
+        <th scope="col">LOCATION</th>
+      </tr>
+    </thead>
+    {
+      days.map((day) => (
+        <tbody>
+          <tr class="kit-sessions-day">
+            <th colspan="3" scope="rowgroup">
+              <span>{day.weekday}</span>
+              <span>{day.date}</span>
+            </th>
+          </tr>
+          {day.sessions.map((item) => (
+            <tr>
+              <td>{item.time}</td>
+              <td>
+                {item.presenter && <><strong>({item.presenter})</strong>{" "}</>}
+                {item.session && <>{item.session},{" "}</>}
+                <em>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</em>
+              </td>
+              <td>{item.location}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>
+
+<style>
+  .kit-sessions {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    color: #111111;
+    letter-spacing: 0;
+  }
+
+  .kit-sessions:focus-visible {
+    outline: 2px solid #0066cc;
+    outline-offset: 2px;
+  }
+
+  table {
+    width: 100%;
+    min-width: 40rem;
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: #ffffff;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  caption {
+    padding: 0.25rem 1rem;
+    border: 1px solid #111111;
+    border-bottom: 0;
+    background: #203860;
+    color: #ffffff;
+    caption-side: top;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  caption strong {
+    display: block;
+    font-size: 1.125rem;
+  }
+
+  caption span {
+    display: block;
+    max-width: 36rem;
+    margin: 0.25rem auto 0;
+    font-style: italic;
+  }
+
+  .kit-sessions-time {
+    width: 18.3%;
+  }
+
+  .kit-sessions-details {
+    width: 53.1%;
+  }
+
+  .kit-sessions-location {
+    width: 28.6%;
+  }
+
+  th,
+  td {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #111111;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    padding-block: 0.1rem;
+  }
+
+  .kit-sessions-day th {
+    border-top: 3px double #111111;
+    background: #d9d9d9;
+  }
+
+  .kit-sessions-day span {
+    display: block;
+  }
+
+  a {
+    color: #0066cc;
+    text-decoration: underline;
+  }
+
+  a:hover {
+    color: #004b96;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>
