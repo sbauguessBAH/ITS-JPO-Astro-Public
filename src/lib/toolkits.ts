@@ -48,6 +48,21 @@ export type ToolkitWebinarItem = {
 
 export type ToolkitThumbnailVariant = "document" | "graphic" | "video";
 
+export interface ToolkitSession {
+  time: string;
+  presenter?: string;
+  session?: string;
+  title: string;
+  href?: string;
+  location: string;
+}
+
+export interface ToolkitSessionDay {
+  weekday: string;
+  date: string;
+  sessions: ToolkitSession[];
+}
+
 type ToolkitSectionBase = {
   className: string;
   description?: string;
@@ -56,6 +71,10 @@ type ToolkitSectionBase = {
 };
 
 export type ToolkitSection =
+  | (ToolkitSectionBase & {
+      items: ToolkitSessionDay[];
+      kind: "sessions";
+    })
   | (ToolkitSectionBase & {
       items: ToolkitContact[];
       kind: "contacts";
@@ -176,6 +195,11 @@ type RawToolkitEntry = {
   presentations?: RawLinkItem[];
   print_materials?: RawMediaItem[];
   resource_section_title?: string;
+  sessions?: {
+    title?: string;
+    description?: string;
+    days: ToolkitSessionDay[];
+  };
   show_jump_menu?: boolean;
   shareable_graphics?: RawMediaItem[];
   social_posts?: RawLinkItem[];
@@ -357,6 +381,15 @@ const getSlugFromUrl = (url?: string): string => {
 
 const createSectionFromSeed = (seed: DefaultSectionSeed): ToolkitSection => {
   switch (seed.kind) {
+    case "sessions":
+      return {
+        className: seed.className,
+        description: seed.description,
+        emptyLabel: seed.emptyLabel,
+        items: [],
+        kind: "sessions",
+        title: seed.title,
+      };
     case "contacts":
       return {
         className: seed.className,
@@ -561,6 +594,24 @@ const buildDefaultSections = (contentTypes?: string[]): ToolkitSection[] => {
 const buildExplicitSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
   const sections: ToolkitSection[] = [];
 
+  if (toolkit.sessions) {
+    sections.push({
+      className: "sessions",
+      description: cleanText(toolkit.sessions.description) || undefined,
+      emptyLabel: "Add session dates and meeting details here.",
+      items: toolkit.sessions.days
+        .map((day) => ({
+          ...day,
+          sessions: day.sessions
+            .filter((item) => hasText(item.title))
+            .map((item) => ({ ...item, href: normalizeToolkitUrl(item.href) || undefined })),
+        }))
+        .filter((day) => day.sessions.length > 0),
+      kind: "sessions",
+      title: cleanText(toolkit.sessions.title) || "ITS JPO Sessions and Committee Meetings",
+    });
+  }
+
   if (hasOwn(toolkit, "contacts")) {
     sections.push({
       className: "contacts",
@@ -696,6 +747,7 @@ const buildExplicitSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
 
 const buildSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
   const explicitKeys = [
+    "sessions",
     "contacts",
     "resource-links",
     "document_links",

@@ -1,18 +1,6 @@
 ---
-export interface ToolkitSession {
-  time: string;
-  presenter?: string;
-  session?: string;
-  title: string;
-  href?: string;
-  location: string;
-}
-
-export interface ToolkitSessionDay {
-  weekday: string;
-  date: string;
-  sessions: ToolkitSession[];
-}
+import type { ToolkitSessionDay } from "@/src/lib/toolkits";
+export type { ToolkitSession, ToolkitSessionDay } from "@/src/lib/toolkits";
 
 interface Props {
   days: ToolkitSessionDay[];

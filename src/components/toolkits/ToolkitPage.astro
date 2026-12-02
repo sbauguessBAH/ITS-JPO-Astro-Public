@@ -6,6 +6,7 @@ import type { ToolkitMediaItem, ToolkitPageData, ToolkitSection } from "@/src/li
 import "@/src/styles/toolkits.css";
 import ContactCard from "./ContactCard.astro";
 import MediaCoverageList from "./MediaCoverageList.astro";
+import SessionsTable from "./SessionsTable.astro";
 
 interface Props {
   page: ToolkitPageData;
@@ -156,8 +157,14 @@ const getVideoEmbedSrc = (value?: string): string | undefined => {
     {
       visibleSections.map((section) => (
       <section id={getSectionId(section)} class:list={["kit-section", section.className]}>
-        <h3>{section.title}</h3>
-        {section.description && <p class="kit-copy">{section.description}</p>}
+        {section.kind !== "sessions" && <h3>{section.title}</h3>}
+        {section.kind !== "sessions" && section.description && <p class="kit-copy">{section.description}</p>}
+
+        {
+          section.kind === "sessions" && (
+            <SessionsTable days={section.items} title={section.title} description={section.description} />
+          )
+        }
 
         {
           section.kind === "links" &&
