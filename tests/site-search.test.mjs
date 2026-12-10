@@ -4,6 +4,60 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import test from "node:test";
+import ts from "typescript";
+
+const sortingSource = readFileSync(new URL("../src/lib/search-results.ts", import.meta.url), "utf8");
+const sortingModule = ts.transpileModule(sortingSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const { sortSearchResults } = await import(`data:text/javascript;base64,${Buffer.from(sortingModule).toString("base64")}`);
+const result = (url, excerpt = "Shared description") => ({ url, excerpt, meta: { title: url } });
+
+test("matching descriptions prefer shallower pages before pagination without moving unrelated results", () => {
+  const child = result("/research/program/projects/example/");
+  const unrelated = Array.from({ length: 10 }, (_, index) => result(`/news/${index}/`, `News ${index}`));
+  const parent = result("/research/program/");
+  const input = [child, ...unrelated, parent];
+  const sorted = sortSearchResults(input);
+  assert.deepEqual(sorted, [parent, ...unrelated, child]);
+  assert.equal(sorted.slice(0, 10)[0], parent);
+  assert.equal(input[0], child);
+});
+
+test("description matching ignores highlighting, capitalization, and whitespace", () => {
+  const child = result("/program/topic/", "Shared <mark>description</mark>");
+  const parent = result("/program/", "  SHARED\n description  ");
+  assert.deepEqual(sortSearchResults([child, parent]), [parent, child]);
+});
+
+test("shared titles promote overview pages even when excerpts differ and the overview starts beyond page one", () => {
+  const resources = result("/search/research-areas/automation-program/resources/", "Automation publications");
+  resources.meta.title = "Automation Program | ITS Joint Program Office";
+  const overview = result("/search/research-areas/automation-program", "Program Overview Driving automation");
+  overview.meta.title = resources.meta.title;
+  const unrelated = Array.from({ length: 10 }, (_, index) => result(`/news/${index}/`, `News ${index}`));
+  assert.deepEqual(sortSearchResults([resources, ...unrelated, overview]), [overview, ...unrelated, resources]);
+});
+
+test("URL depth ignores origins, query strings, fragments, trailing slashes, and index.html", () => {
+  const child = result("https://example.org/site/program/topic/?q=/extra/path#section");
+  const parent = result("/site/program/index.html");
+  const sibling = result("/site/another-program");
+  const root = result("/site/");
+  assert.deepEqual(sortSearchResults([child, parent, sibling, root]), [root, parent, sibling, child]);
+});
+
+test("distinct or empty descriptions and equal-depth ties retain Pagefind relevance order", () => {
+  const input = [
+    result("/deep/specific/page/", "Unique relevant description"),
+    result("/deep/empty/page/", ""),
+    result("/program/second/"),
+    result("/program/first/"),
+    result("/", ""),
+  ];
+  assert.deepEqual(sortSearchResults(input), input);
+  assert.deepEqual(sortSearchResults([]), []);
+});
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const files = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -18,6 +72,19 @@ const records = files(path.join(dist, "pagefind", "fragment")).map(file => {
 const indexed = new Map(records.map(record => [record.url, record]));
 const html = files(dist).filter(file => file.endsWith(".html") && !file.includes(`${path.sep}pagefind${path.sep}`));
 const route = file => "/" + path.relative(dist, file).split(path.sep).join("/").replace(/index\.html$/, "");
+
+test("the indexed Automation overview sorts ahead of its resource pages", () => {
+  const overview = indexed.get("/research-areas/automation-program/");
+  const resources = indexed.get("/research-areas/automation-program/resources/");
+  assert.ok(overview, "Automation overview must be indexed");
+  assert.ok(resources, "Automation resources must be indexed");
+  const results = [resources, overview].map(record => ({
+    url: record.url,
+    meta: record.meta,
+    excerpt: record.content.slice(0, 250),
+  }));
+  assert.equal(sortSearchResults(results)[0].url, overview.url);
+});
 
 test("the built index covers all published pages but excludes utility pages and redirects", () => {
   const contentPages = html.filter(file => {

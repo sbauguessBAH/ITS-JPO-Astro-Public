@@ -48,6 +48,22 @@ export type ToolkitWebinarItem = {
 
 export type ToolkitThumbnailVariant = "document" | "graphic" | "video";
 
+export type ToolkitResource = ToolkitMediaItem & {
+  contentType: "Factsheet" | "Video";
+  site?: string;
+};
+
+export type ToolkitSite = ToolkitMediaItem & {
+  site: string;
+};
+
+export type ToolkitScenario = {
+  title: string;
+  description?: string;
+  sites: string[];
+  materials: ToolkitResource[];
+};
+
 type ToolkitSectionBase = {
   className: string;
   description?: string;
@@ -56,6 +72,19 @@ type ToolkitSectionBase = {
 };
 
 export type ToolkitSection =
+  | (ToolkitSectionBase & {
+      items: ToolkitSite[];
+      kind: "sites";
+    })
+  | (ToolkitSectionBase & {
+      items: ToolkitResource[];
+      kind: "materials";
+    })
+  | (ToolkitSectionBase & {
+      items: ToolkitScenario[];
+      kind: "scenarios";
+      sites: string[];
+    })
   | (ToolkitSectionBase & {
       items: ToolkitContact[];
       kind: "contacts";
@@ -160,6 +189,14 @@ type RawCta = {
 };
 
 type RawToolkitEntry = {
+  accelerator_sites?: Array<{ title: string; site: string; toolkit_slug: string; image_src?: string }>;
+  program_materials?: Array<RawMediaItem & { content_type: "Factsheet" | "Video"; site?: string }>;
+  use_case_scenarios?: Array<{
+    title: string;
+    description?: string;
+    sites?: string[];
+    materials?: Array<RawMediaItem & { content_type: "Factsheet" | "Video"; site?: string }>;
+  }>;
   belt_cta?: RawCta;
   contacts?: RawContact[];
   content_types?: string[];
@@ -206,16 +243,15 @@ type DefaultSectionSeed = {
   description?: string;
   emptyLabel: string;
   key: string;
-  kind: ToolkitSection["kind"];
+  kind: Exclude<ToolkitSection["kind"], "sites" | "materials" | "scenarios">;
   title: string;
   variant?: ToolkitThumbnailVariant;
 };
 
 const toolkitCollection = rawToolkits as RawToolkitCollection;
 
-const contactImageMap: Record<string, string | ImageMetadata> = {
+const contactImageMap: Record<string, ImageMetadata> = {
   brian_c: brianC,
-  justin_a: "/assets/images/toolkits/Justin-Anderson.png",
   norah_o: norahO,
 };
 
@@ -323,24 +359,6 @@ const hasText = (value: string | null | undefined): value is string => typeof va
 
 const cleanText = (value?: string | null): string => (typeof value === "string" ? value.trim() : "");
 
-const normalizeToolkitUrl = (value?: string | null): string => {
-  const cleanedValue = cleanText(value);
-  const url = cleanedValue.startsWith("assets/") ? `/${cleanedValue}` : cleanedValue;
-
-  if (!url.startsWith("/") || url.startsWith("//")) {
-    return url;
-  }
-
-  const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
-  const pathname = url.split(/[?#]/, 1)[0];
-
-  if (!basePath || pathname === basePath || pathname.startsWith(`${basePath}/`)) {
-    return url;
-  }
-
-  return `${basePath}${url}`;
-};
-
 const uniqueStrings = (values: Array<string | undefined>): string[] => {
   return [...new Set(values.filter((value): value is string => hasText(value)).map((value) => value.trim()))];
 };
@@ -416,16 +434,13 @@ const normalizeContacts = (contacts?: RawContact[]): ToolkitContact[] => {
       }
 
       const imageKey = cleanText(contact.profile_image_key);
-      const mappedImage = imageKey ? contactImageMap[imageKey] : undefined;
 
       return {
         contact: cleanText(contact.contact) || undefined,
         department: cleanText(contact.department) || undefined,
         name,
         office: cleanText(contact.office) || undefined,
-        profileImage: typeof mappedImage === "string"
-          ? normalizeToolkitUrl(mappedImage)
-          : mappedImage ?? (cleanText(contact.profile_image) || undefined),
+        profileImage: imageKey ? contactImageMap[imageKey] ?? cleanText(contact.profile_image) : cleanText(contact.profile_image) || undefined,
         title: cleanText(contact.title) || undefined,
       };
     })
@@ -442,7 +457,7 @@ const normalizeLinks = (items?: RawLinkItem[]): ToolkitLinkItem[] => {
       }
 
       return {
-        href: normalizeToolkitUrl(item.href) || undefined,
+        href: cleanText(item.href) || undefined,
         title,
       };
     })
@@ -453,11 +468,11 @@ const normalizeMediaItems = (items?: RawMediaItem[]): ToolkitMediaItem[] => {
   return (Array.isArray(items) ? items : [])
     .map((item) => {
       const title = cleanText(item.title) || cleanText(item["link-text"]);
-      const href = normalizeToolkitUrl(item.href);
+      const href = cleanText(item.href);
       const imageValue = cleanText(item.image_src) || cleanText(item.img_src) || cleanText(item.image);
-      const image = normalizeToolkitUrl(imageValue);
+      const image = imageValue?.startsWith("assets/") ? `/${imageValue}` : imageValue;
       const altDescription = cleanText(item.alt_description) || cleanText(item.alt_text) || cleanText(item.alt);
-      const downloadHref = normalizeToolkitUrl(item.download_href);
+      const downloadHref = cleanText(item.download_href);
       const actionLabel = cleanText(item.actionLabel) || cleanText(item.cta_text);
 
       if (!title && !href && !image && !downloadHref) {
@@ -533,9 +548,9 @@ const normalizeCta = (rawCta?: RawCta): ToolkitCta | undefined => {
   return {
     buttonText: cleanText(rawCta?.button_text) || undefined,
     description: cleanText(rawCta?.description) || undefined,
-    href: normalizeToolkitUrl(rawCta?.href) || undefined,
+    href: cleanText(rawCta?.href) || undefined,
     previewAlt: cleanText(rawCta?.preview_alt) || undefined,
-    previewImage: normalizeToolkitUrl(rawCta?.preview_image) || undefined,
+    previewImage: cleanText(rawCta?.preview_image) || undefined,
     title,
   };
 };
@@ -560,6 +575,60 @@ const buildDefaultSections = (contentTypes?: string[]): ToolkitSection[] => {
 
 const buildExplicitSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
   const sections: ToolkitSection[] = [];
+
+  const normalizeResources = (items: RawToolkitEntry["program_materials"]): ToolkitResource[] =>
+    (items ?? []).flatMap((item) => normalizeMediaItems([item]).map((media) => ({
+      ...media,
+      contentType: item.content_type,
+      site: cleanText(item.site) || undefined,
+    })));
+
+  if (hasOwn(toolkit, "accelerator_sites")) {
+    sections.push({
+      className: "accelerator-sites",
+      emptyLabel: "Coming Soon",
+      items: (toolkit.accelerator_sites ?? []).map((site) => {
+        const entry = getToolkitBySlug(site.toolkit_slug, "media-toolkits");
+        return {
+          title: site.title,
+          site: site.site,
+          href: entry?.url,
+          image: site.image_src ?? entry?.belt_cta?.preview_image,
+        };
+      }),
+      kind: "sites",
+      title: "V2X Accelerator Sites",
+    });
+  }
+
+  if (hasOwn(toolkit, "program_materials")) {
+    sections.push({
+      className: "program-materials",
+      emptyLabel: "Coming Soon",
+      items: normalizeResources(toolkit.program_materials),
+      kind: "materials",
+      title: "Program Wide Materials",
+    });
+  }
+
+  if (hasOwn(toolkit, "use_case_scenarios")) {
+    sections.push({
+      className: "use-case-scenarios",
+      emptyLabel: "Coming Soon",
+      items: (toolkit.use_case_scenarios ?? []).map((scenario) => {
+        const materials = normalizeResources(scenario.materials);
+        return {
+          title: scenario.title,
+          description: scenario.description,
+          sites: uniqueStrings([...(scenario.sites ?? []), ...materials.map((material) => material.site)]),
+          materials,
+        };
+      }),
+      kind: "scenarios",
+      sites: uniqueStrings((toolkit.accelerator_sites ?? []).map((site) => site.site)),
+      title: "V2X Use Case Scenarios",
+    });
+  }
 
   if (hasOwn(toolkit, "contacts")) {
     sections.push({
@@ -696,6 +765,9 @@ const buildExplicitSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
 
 const buildSections = (toolkit: RawToolkitEntry): ToolkitSection[] => {
   const explicitKeys = [
+    "accelerator_sites",
+    "program_materials",
+    "use_case_scenarios",
     "contacts",
     "resource-links",
     "document_links",
@@ -763,7 +835,7 @@ export const getToolkitPageBySlug = (slug: string, folder?: ToolkitFolder): Tool
     intro: cleanText(toolkit.intro) || cleanText(toolkit.description) || undefined,
     keywords: uniqueStrings([...(toolkit.topics ?? []), toolkit.subtitle, title]),
     sections: buildSections(toolkit),
-    showJumpMenu: folder === "media-toolkits" || toolkit.show_jump_menu === true,
+    showJumpMenu: toolkit.show_jump_menu ?? (folder === "media-toolkits"),
     title,
   };
 };

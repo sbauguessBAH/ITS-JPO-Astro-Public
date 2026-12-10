@@ -14,14 +14,19 @@ const keywords = [
   "ADAS",
 ];
 
-const description = `
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Automation Program", description = `
   The ITS JPO Automation Program focuses on the safe deployment 
   of automated driving systems and advanced driver assistance systems 
   through collaboration and research.
-`
+` } = Astro.props;
 ---
 <PageLayout
-  title="Automation Program"
+  title={title === "Automation Program" ? title : `${title} | Automation Program`}
   keywords={keywords}
   description={description}
      bannerImage={banner}

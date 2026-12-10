@@ -1,11 +1,7 @@
-export {};
+import { sortSearchResults, type SearchResultData } from "../lib/search-results";
 
 interface SearchResult {
-  data(): Promise<{
-    url: string;
-    meta: { title?: string };
-    excerpt: string;
-  }>;
+  data(): Promise<SearchResultData>;
 }
 
 interface Pagefind {
@@ -23,7 +19,7 @@ if (container && status && errorMessage && list && more) {
   const query = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
   const base = (container.dataset.baseUrl ?? "/").replace(/\/+$/, "") + "/";
   const pageSize = 10;
-  let matches: SearchResult[] = [];
+  let matches: SearchResultData[] = [];
   let loaded = 0;
 
   const syncQuery = () => {
@@ -48,7 +44,7 @@ if (container && status && errorMessage && list && more) {
     errorMessage.hidden = true;
     list.setAttribute("aria-busy", "true");
     try {
-      const results = await Promise.all(matches.slice(loaded, loaded + pageSize).map(match => match.data()));
+      const results = matches.slice(loaded, loaded + pageSize);
       const fragment = document.createDocumentFragment();
       for (const result of results) {
         const item = document.createElement("li");
@@ -90,7 +86,7 @@ if (container && status && errorMessage && list && more) {
       const pagefind: Pagefind = await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`);
       await pagefind.options({ baseUrl: base });
       const response = await pagefind.search(query);
-      matches = response.results;
+      matches = sortSearchResults(await Promise.all(response.results.map(match => match.data())));
       await loadMore();
     } catch (error) {
       reportError(error);

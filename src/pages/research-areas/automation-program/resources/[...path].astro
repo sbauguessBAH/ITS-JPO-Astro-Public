@@ -242,7 +242,10 @@ const projects = resources
   }
 </style>
 <Layout 
-  title="Automation Program"
+  title={title === "All" ? "Resources" : `${title} Resources`}
+  description={title === "All"
+    ? "Browse Automation Program research projects, publications, and deliverables across all focus areas."
+    : `Browse Automation Program research projects, publications, and deliverables for ${title}.`}
 >
   <main class="program-main">
     <ProgramSection>
