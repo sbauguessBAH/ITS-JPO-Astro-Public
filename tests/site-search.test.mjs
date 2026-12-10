@@ -47,6 +47,25 @@ test("URL depth ignores origins, query strings, fragments, trailing slashes, and
   assert.deepEqual(sortSearchResults([child, parent, sibling, root]), [root, parent, sibling, child]);
 });
 
+test("matched ancestors precede children with distinct titles and excerpts across pagination", () => {
+  const child = result("/search/research-areas/automation-program/focus-areas/ads/?from=search#goal", "ADS research");
+  const focus = result("/search/research-areas/automation-program/focus-areas", "Four research areas");
+  const overview = result("/search/research-areas/automation-program/index.html", "Program overview");
+  const unrelated = Array.from({ length: 10 }, (_, index) => result(`/news/${index}/`, `News ${index}`));
+  const input = [child, ...unrelated, focus, overview];
+  assert.deepEqual(sortSearchResults(input), [overview, focus, child, ...unrelated]);
+  assert.equal(input[0], child);
+});
+
+test("ancestor ordering respects path boundaries and origins and never invents missing parents", () => {
+  const input = [
+    result("/program-other/topic/", "Specific topic"),
+    result("https://external.example/program/topic/", "External topic"),
+    result("/program/", "Program overview"),
+  ];
+  assert.deepEqual(sortSearchResults(input), input);
+});
+
 test("distinct or empty descriptions and equal-depth ties retain Pagefind relevance order", () => {
   const input = [
     result("/deep/specific/page/", "Unique relevant description"),

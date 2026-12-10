@@ -29,5 +29,31 @@ export function sortSearchResults(results: SearchResultData[]): SearchResultData
     }
   }
 
-  return sorted;
+  const entries = sorted.map(result => {
+    const url = new URL(result.url, "https://search.invalid");
+    const pathname = url.pathname.replace(/\/index\.html$/i, "/").replace(/\/+$/, "");
+    return { result, origin: url.origin, pathname };
+  });
+  const byUrl = new Map(entries.map(entry => [entry.origin + entry.pathname, entry]));
+  const ordered: SearchResultData[] = [];
+  const visited = new Set<(typeof entries)[number]>();
+
+  const append = (entry: (typeof entries)[number]): void => {
+    if (visited.has(entry)) return;
+    let parentPath = entry.pathname;
+    while (parentPath.includes("/")) {
+      parentPath = parentPath.slice(0, parentPath.lastIndexOf("/"));
+      if (!parentPath) break;
+      const parent = byUrl.get(entry.origin + parentPath);
+      if (parent) {
+        append(parent);
+        break;
+      }
+    }
+    visited.add(entry);
+    ordered.push(entry.result);
+  };
+  entries.forEach(append);
+
+  return ordered;
 }
