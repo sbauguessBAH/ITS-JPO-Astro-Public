@@ -92,6 +92,26 @@ const indexed = new Map(records.map(record => [record.url, record]));
 const html = files(dist).filter(file => file.endsWith(".html") && !file.includes(`${path.sep}pagefind${path.sep}`));
 const route = file => "/" + path.relative(dist, file).split(path.sep).join("/").replace(/index\.html$/, "");
 
+test("Automation pages have distinct indexed titles and SEO descriptions while retaining the section banner", () => {
+  const automation = records.filter(record => record.url.startsWith("/research-areas/automation-program/"));
+  assert.equal(automation.length, 12);
+  assert.equal(new Set(automation.map(record => record.meta.title)).size, automation.length);
+  const descriptions = new Set();
+  for (const record of automation) {
+    const file = path.join(dist, record.url, "index.html");
+    const source = readFileSync(file, "utf8");
+    const description = source.match(/<meta\b[^>]*name="description"[^>]*content="([^"]+)"/)?.[1];
+    assert.ok(description?.trim(), record.url);
+    descriptions.add(description);
+    assert.match(source, /class="banner-title"[^>]*>\s*Automation Program\s*<\/div>/, record.url);
+    assert.ok(!/^Automation Program(?:\s|$)/.test(record.content), `Shared banner is indexed: ${record.url}`);
+  }
+  assert.equal(descriptions.size, automation.length);
+  assert.equal(indexed.get("/research-areas/automation-program/").meta.title, "Automation Program | ITS Joint Program Office");
+  assert.equal(indexed.get("/research-areas/automation-program/resources/").meta.title, "Resources | Automation Program | ITS Joint Program Office");
+  assert.equal(indexed.get("/research-areas/automation-program/focus-areas/human-factors/").meta.title, "Human Factors | Automation Program | ITS Joint Program Office");
+});
+
 test("the indexed Automation overview sorts ahead of its resource pages", () => {
   const overview = indexed.get("/research-areas/automation-program/");
   const resources = indexed.get("/research-areas/automation-program/resources/");
