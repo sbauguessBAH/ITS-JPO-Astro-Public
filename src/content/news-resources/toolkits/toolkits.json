@@ -66,31 +66,23 @@
     ],
     "use_case_scenarios": [
         {
-            "title": "Connected Intersection (CI) Issuing Preferential Treatment",
+            "title": "Work Zone Warning",
             "materials": []
         },
         {
-            "title": "Vehicle Equipped with OEM Red Light Violation Warning (RLVW) Application",
+            "title": "Road Weather Applications",
             "materials": []
         },
         {
-            "title": "Spot Weather Impact Warning",
+            "title": "Emergency Vehicle Priority",
             "materials": []
         },
         {
-            "title": "Driver Warning of VRU at Signalized Intersection",
+            "title": "Transit Signal Priority",
             "materials": []
         },
         {
-            "title": "SPaT-Enabled Intersection VRU Identification and Protection",
-            "materials": []
-        },
-        {
-            "title": "Traffic Signal Preemption and Priority",
-            "materials": []
-        },
-        {
-            "title": "Enhanced Highway Construction Worker Safety",
+            "title": "Pedestrian in Signalized Crosswalk",
             "materials": []
         },
         {
@@ -132,18 +124,6 @@
                     "actionLabel": "Watch Video"
                 }
             ]
-        },
-        {
-            "title": "Emergency Vehicle Priority",
-            "materials": []
-        },
-        {
-            "title": "Transit Signal Priority",
-            "materials": []
-        },
-        {
-            "title": "Pedestrian and Road User Safety",
-            "materials": []
         }
     ]
 },
