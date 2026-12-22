@@ -1,5 +1,22 @@
 ﻿[
   {
+    "title": "Fiscal Year 2026 Great American Digital Corridors (GADC) Program NOFO",
+    "date": "11/12/2026",
+    "featured": [],
+    "news_src": "FHWA",
+    "location": "",
+    "desc": "The FY 2026 GADC Program provides $20 million in funding to support States in modernizing Digital Infrastructure on the Federal-aid highway system, including the Interstate System, to improve safety and efficiency, reduce congestion, and optimize freight movement. Applications close January 25, 2027.",
+    "url": "https://simpler.grants.gov/opportunity/426101f8-6633-4db7-8219-614c9c83867c",
+    "news_src_url": "https://simpler.grants.gov/opportunity/426101f8-6633-4db7-8219-614c9c83867c",
+    "image": "newsroom/postThumbnails/Hero-GADC-NOFO.png",
+    "alt_image": "Aerial view of a multi-level highway interchange overlaid with digital data graphics",
+    "tags": {
+      "grant-programs": [],
+      "technology-areas": [],
+      "topics": []
+    }
+  },
+  {
     "title": "Utah DOT Helps Save Lives Via Smart Signal Technology",
     "date": "6/12/2026",
     "featured": ["v2x"],
