@@ -1,74 +1,181 @@
 ---
 import banner from "@/src/assets/images/banners/Default_Banner.png";
 import PageLayout from "@/src/layouts/PageLayout.astro";
+
 import base_url from "../../../lib/base_url";
 
 const keywords = [
   "Publication Guidelines",
   "ITS JPO Publications",
   "Section 508 Compliance",
-  "Document Submission Guidelines",
   "National Transportation Library",
-  "USDOT Publication Standards",
-  "Government Publishing Guidelines",
-  "Meta Tags Requirements",
-  "GPO Style Manual",
+  "Plain Language",
+  "USDOT Publication Requirements",
+  "Publication Template",
   "Document Accessibility",
-  "Federal Report Template",
-  "Image Attribution Guidelines",
-  "Transportation Documentation",
-  "Report Formatting Standards",
-  "Federal Publication Requirements",
+  "NTL Submission Procedures",
+  "Meta Tags",
 ];
 
 const description =
-  "Comprehensive editorial guidelines for submitting publications to the US Department of Transportation (USDOT) Intelligent Transportation Systems Joint Program Office (ITS-JPO), including Section 508 compliance requirements, document formatting standards, and submission procedures for the National Transportation Library.";
+  "Requirements for preparing, formatting, and submitting reports funded by the USDOT Intelligent Transportation Systems Joint Program Office, including accessibility, plain language, and National Transportation Library procedures.";
 ---
 
-<PageLayout title="Publication Editorial Guidelines" bannerImage={banner} keywords={keywords} description={description}>
+<PageLayout
+  bannerImage={banner}
+  description={description}
+  keywords={keywords}
+  title="Publication Editorial Guidelines"
+>
   <Fragment slot="banner">Publication Editorial Guidelines</Fragment>
-  <main class="publication-guidelines-main ">
+  <main class="publication-guidelines-main">
     <div class="row">
       <div class="col-12 col-lg-8">
         <h2 class="mt-2">Publication Editorial Guidelines</h2>
 
         <p>
-          <strong>U.S. Department of Transportation (USDOT) Intelligent Transportation Systems Joint Program Office (ITS JPO)</strong> appreciates your interest in submitting documents and material to further
-          the research and understanding of Intelligent Transportation Systems (ITS). We thank you in advance for your time and effort to further our mission.
+          This guide explains the requirements for preparing and submitting
+          reports and publications funded by the
+          <strong
+            >U.S. Department of Transportation (USDOT) Intelligent
+            Transportation Systems Joint Program Office (ITS JPO)</strong
+          >.
         </p>
 
+        <div class="guideline-intro">
+          <span class="guideline-intro-icon" aria-hidden="true">
+            <i class="fa-solid fa-users"></i>
+          </span>
+          <p>
+            <strong>Audience:</strong> This guide is intended for government contractors,
+            researchers, and project teams producing reports, studies, or other documents
+            under an ITS JPO-funded contract or agreement.
+          </p>
+        </div>
+
+        <div class="guideline-intro">
+          <span class="guideline-intro-icon" aria-hidden="true">
+            <i class="fa-solid fa-bullseye"></i>
+          </span>
+          <p>
+            <strong>Purpose:</strong> Applying this guide ensures reports are accepted,
+            properly cataloged, and accessible to the transportation community through
+            publication in the National Transportation Library (NTL), a publicly accessible
+            federal repository.
+          </p>
+        </div>
+
+        <h2 class="mt-5">I. Requirements</h2>
+
+        <h3>A. Published Publicly</h3>
         <p>
-          The ITS JPO invests in, studies, and supports the deployment of integrated, intelligent vehicles and infrastructure technologies to create an intelligent transportation system focused on
-          safety and mobility improvements.
+          All ITS reports funded in full or in part by the USDOT's ITS JPO must
+          be published in the
+          <a href="https://rosap.ntl.bts.gov/"
+            >National Transportation Library (NTL)</a
+          >. The USDOT catalogues, meta tags, sources, summarizes in abstract
+          form, and publishes all reports.
+        </p>
+        <p>
+          All documents submitted to the NTL must be accessible to people with
+          disabilities in compliance with Section 508 of the Rehabilitation Act
+          of 1973. Information regarding assistive technologies and
+          accessibility under Section 508 is available at the General Services
+          Administration's <a href="http://www.section508.gov/"
+            >Section 508 website</a
+          >.
+        </p>
+        <p>
+          When the deliverable is provided in more than one file type, at least
+          one file type must be Section 508 compliant.
         </p>
 
-        <h2 class=" mt-5">For Additional Information Contact</h2>
+        <h3>B. Adherence to Plain Language</h3>
+        <p>
+          Material should be written in compliance with the Plain Writing Act of
+          2010. The most relevant guidelines can be found in the Plain Language
+          Guide Series on
+          <a href="https://digital.gov/guides/plain-language">Digital.gov</a>.
+        </p>
+        <p>
+          Documents should be written in the third person; first-person
+          treatments will be published only at the editor's discretion.
+          Documents addressing products or technology should be generic in
+          nature and may not promote a specific product or manufacturer.
+          Documents must be original work and previously unpublished.
+        </p>
+        <p>
+          <strong>Proofreading:</strong> All documents submitted to the NTL must be
+          proofread and edited in advance of submission to correct any typographical,
+          grammatical, graphical, factual, or other errors in the document.
+        </p>
+
+        <h3>C. Report Template and Formatting Requirements</h3>
+        <p>
+          Reports must be delivered in the <strong
+            ><a
+              href={base_url(
+                "/assets/documents/publication-templates/ITS%20JPO%20Branded%20-%20USDOT%20Publication%20Template%20May%202026.docx",
+              )}>ITS JPO Publications Template</a
+            ></strong
+          >. The template follows all requirements outlined in the <strong
+            >ITS JPO Branding Guide (coming soon)</strong
+          >. The guidelines apply to formatting and font, type size, symbols,
+          margins, page numbering, bullets, columns, logos, and other elements.
+        </p>
+
+        <h3>D. Meta Tags</h3>
+        <p>
+          All documents must include meta tags for TITLE, BODY, DESCRIPTION, and
+          KEYWORDs so that search engines can easily read them.
+        </p>
+
+        <h2 class="mt-5">II. Submission for Publication Procedures</h2>
+        <p>
+          To submit a report for publication on the NTL, contact an ITS JPO
+          representative listed below. They will provide you with the latest
+          instructions for obtaining a FHWA publication number and completing
+          the NTL submission process.
+        </p>
+
+        <h2 class="mt-5">For Additional Information Contact</h2>
         <p class="m-0 fw-bold">Norah Ocel, P.E., PMP</p>
         <p class="m-0">Program Manager</p>
         <p class="m-0">Strategic Technology for Roadway Safety</p>
         <p class="m-0">202-366-2639</p>
-        <p class="m-0"><a href="mailto:Norah.Ocel@dot.gov">Norah.Ocel@dot.gov</a></p>
+        <p class="m-0">
+          <a href="mailto:Norah.Ocel@dot.gov">Norah.Ocel@dot.gov</a>
+        </p>
       </div>
 
       <aside class="col-12 col-lg-4">
-        <div class="callout-box coming-soon">
+        <div class="callout-box quick-links">
           <div class="callout-header-wrapper d-flex align-items-center">
-            <div class="coming-soon-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3.05h16.94a2 2 0 0 0 1.71-3.05l-8.47-14.14a2 2 0 0 0-3.41 0l-9-15."></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-            </div>
             <div class="callout-header">
-              <h3>Coming Soon</h3>
+              <h3>Quick Links</h3>
             </div>
           </div>
           <div class="callout-body">
-            <p>
-              We're currently updating our Publication Editorial Guidelines to provide you with the most comprehensive and up-to-date information.  We appreciate your patience as we prepare this
-               resource. Please check back soon for complete guidelines and submission information.
-            </p>
+            <ul>
+              <li>
+                <a href="https://rosap.ntl.bts.gov/"
+                  >National Transportation Library (NTL)</a
+                >
+              </li>
+              <li>
+                <a href="http://www.section508.gov/"
+                  >General Services Administration's Section 508 Compliance</a
+                >
+              </li>
+              <li>
+                <a
+                  href={base_url(
+                    "/assets/documents/publication-templates/ITS%20JPO%20Branded%20-%20USDOT%20Publication%20Template%20May%202026.docx",
+                  )}>ITS JPO Publications Template</a
+                >
+              </li>
+              <li>ITS JPO Branding Guide (coming soon)</li>
+            </ul>
           </div>
         </div>
       </aside>
@@ -77,18 +184,28 @@ const description =
 </PageLayout>
 
 <style>
-  .coming-soon-icon {
+  .guideline-intro {
     display: flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-right: 1rem;
-    flex-shrink: 0;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
   }
 
-  .coming-soon-icon svg {
-    width: 100%;
-    height: 100%;
-    stroke: #055681;
+  .guideline-intro p {
+    margin: 0;
+  }
+
+  .guideline-intro-icon {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #055681;
+    color: #fff;
+    font-size: 1.15rem;
   }
 
   .callout-box {
@@ -116,5 +233,14 @@ const description =
     margin: 0;
     font-size: 1rem;
     line-height: 1.5;
+  }
+
+  .callout-body ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .callout-body li + li {
+    margin-top: 0.75rem;
   }
 </style>
