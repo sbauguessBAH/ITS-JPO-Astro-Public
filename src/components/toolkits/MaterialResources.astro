@@ -1,0 +1,201 @@
+---
+import type { ToolkitResource } from "@/src/lib/toolkits";
+import MaterialPreviewSlim from "./MaterialPreviewSlim.astro";
+
+interface Props {
+  items: ToolkitResource[];
+  id: string;
+  showControls?: boolean;
+}
+
+const { items, id, showControls = false } = Astro.props;
+const pageSize = 8;
+const controlsEnabled = showControls || items.length > pageSize;
+const sites = [...new Set(items.map((item) => item.site).filter((site): site is string => Boolean(site)))];
+const contentTypes = [...new Set(items.map((item) => item.contentType))];
+---
+
+<toolkit-materials data-page-size={pageSize} data-controls-enabled={String(controlsEnabled)}>
+  {controlsEnabled && (
+    <div class="kit-material-filters" data-controls hidden>
+      {sites.length > 0 && (
+        <div class="kit-scenario-filter-group" role="group" aria-labelledby={`${id}-resource-site-label`}>
+          <span class="kit-filter-label" id={`${id}-resource-site-label`}>Site</span>
+          {["", ...sites].map((site) => (
+            <label class="kit-filter-option">
+              <input class="visually-hidden" type="radio" name={`${id}-resource-site`} value={site} checked={site === ""} data-site-filter />
+              <span>{site === "" ? "All" : site === "UDOT" ? "CTW" : site}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <div class="kit-scenario-filter-group" role="group" aria-labelledby={`${id}-resource-type-label`}>
+        <span class="kit-filter-label" id={`${id}-resource-type-label`}>Content Type</span>
+        {["", ...contentTypes].map((type) => (
+          <label class="kit-filter-option">
+            <input class="visually-hidden" type="radio" name={`${id}-resource-type`} value={type} checked={type === ""} data-type-filter />
+            <span>{type || "All"}</span>
+          </label>
+        ))}
+      </div>
+      <button type="button" class="kit-filter-reset" data-reset-filters>Clear filters</button>
+    </div>
+  )}
+  <div class="kit-program-grid-slim" id={`${id}-resources`}>
+    {items.map((item) => <MaterialPreviewSlim item={item} />)}
+  </div>
+  <p class="kit-copy" data-no-results hidden>No resources match these filters.</p>
+  {controlsEnabled && (
+    <div class="kit-material-pagination" data-controls hidden>
+      <p role="status" aria-live="polite" aria-atomic="true" data-results></p>
+      <nav aria-label="Resource pages">
+        <button type="button" data-previous aria-label="Previous resource page" title="Previous page" aria-controls={`${id}-resources`}>
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <span data-page-label></span>
+        <button type="button" data-next aria-label="Next resource page" title="Next page" aria-controls={`${id}-resources`}>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </div>
+  )}
+</toolkit-materials>
+
+<script>
+  class ToolkitMaterials extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.initialized || this.dataset.controlsEnabled !== "true") return;
+      this.dataset.initialized = "true";
+      const pageSize = Number(this.dataset.pageSize);
+      const materials = [...this.querySelectorAll<HTMLElement>("[data-scenario-material]")];
+      const siteFilters = [...this.querySelectorAll<HTMLInputElement>("[data-site-filter]")];
+      const typeFilters = [...this.querySelectorAll<HTMLInputElement>("[data-type-filter]")];
+      const results = this.querySelector<HTMLElement>("[data-results]")!;
+      const noResults = this.querySelector<HTMLElement>("[data-no-results]")!;
+      const pageLabel = this.querySelector<HTMLElement>("[data-page-label]")!;
+      const previous = this.querySelector<HTMLButtonElement>("[data-previous]")!;
+      const next = this.querySelector<HTMLButtonElement>("[data-next]")!;
+      let page = 1;
+
+      const update = () => {
+        const site = siteFilters.find((input) => input.checked)?.value ?? "";
+        const type = typeFilters.find((input) => input.checked)?.value ?? "";
+        const matching = materials.filter((material) =>
+          (!site || material.dataset.site === site) && (!type || material.dataset.contentType === type),
+        );
+        const pageCount = Math.max(1, Math.ceil(matching.length / pageSize));
+        page = Math.min(page, pageCount);
+        const start = (page - 1) * pageSize;
+        const visible = new Set(matching.slice(start, start + pageSize));
+        materials.forEach((material) => { material.hidden = !visible.has(material); });
+        noResults.hidden = matching.length > 0;
+        results.textContent = matching.length
+          ? `${start + 1}-${Math.min(start + pageSize, matching.length)} of ${matching.length} resources`
+          : "0 resources";
+        pageLabel.textContent = `Page ${page} of ${pageCount}`;
+        previous.disabled = page === 1;
+        next.disabled = page === pageCount;
+      };
+
+      [...siteFilters, ...typeFilters].forEach((input) => input.addEventListener("change", () => {
+        page = 1;
+        update();
+      }));
+      this.querySelector("[data-reset-filters]")?.addEventListener("click", () => {
+        [...siteFilters, ...typeFilters].forEach((input) => { input.checked = input.value === ""; });
+        page = 1;
+        update();
+      });
+      previous.addEventListener("click", () => { page = Math.max(1, page - 1); update(); });
+      next.addEventListener("click", () => { page++; update(); });
+      update();
+      this.querySelectorAll<HTMLElement>("[data-controls]").forEach((control) => { control.hidden = false; });
+    }
+  }
+  if (!customElements.get("toolkit-materials")) customElements.define("toolkit-materials", ToolkitMaterials);
+</script>
+
+<style>
+  toolkit-materials {
+    display: block;
+  }
+
+  toolkit-materials :global([hidden]) {
+    display: none !important;
+  }
+
+  .kit-material-filters,
+  .kit-material-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 0;
+    color: var(--kit-muted);
+  }
+
+  .kit-material-filters {
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--kit-border);
+  }
+
+  .kit-filter-label {
+    letter-spacing: 0;
+  }
+
+  .kit-filter-option > span {
+    border-radius: 4px;
+  }
+
+  .kit-material-pagination {
+    justify-content: space-between;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--kit-border);
+    font-size: 0.85rem;
+  }
+
+  .kit-material-pagination p {
+    margin: 0;
+  }
+
+  .kit-material-pagination nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  [data-page-label] {
+    min-width: 7rem;
+    text-align: center;
+  }
+
+  .kit-material-pagination button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--kit-border);
+    border-radius: 4px;
+    background: #ffffff;
+    color: var(--kit-brand);
+    cursor: pointer;
+  }
+
+  .kit-material-pagination button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .kit-material-pagination button:focus-visible {
+    outline: 2px solid var(--kit-brand);
+    outline-offset: 3px;
+  }
+
+  .kit-program-grid-slim {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 639px) {
+    .kit-program-grid-slim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
