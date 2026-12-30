@@ -177,7 +177,7 @@ const getVideoEmbedSrc = (value?: string): string | undefined => {
         )}
 
         {section.kind === "materials" && (section.items.length ? (
-          <div class="kit-program-grid">{section.items.map((item) => <MaterialPreviewSlim item={item} />)}</div>
+          <div class="kit-program-grid-slim">{section.items.map((item) => <MaterialPreviewSlim item={item} />)}</div>
         ) : <p class="kit-copy">{section.emptyLabel}</p>)}
 
         {section.kind === "scenarios" && <UseCaseScenarios section={section} id={getSectionId(section)} />}

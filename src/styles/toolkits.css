@@ -30,9 +30,24 @@
   gap: 1.25rem;
 }
 
+.kit-program-grid-slim {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
 .kit-site-card,
 .kit-material-card {
   min-width: 0;
+  border: 1px solid var(--kit-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.kit-material-card-slim {
+  display: flex;
+   min-width: 0;
   border: 1px solid var(--kit-border);
   border-radius: 8px;
   overflow: hidden;

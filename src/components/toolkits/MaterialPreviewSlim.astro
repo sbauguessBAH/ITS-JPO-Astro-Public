@@ -27,7 +27,7 @@ if (embed && item.contentType === "Video" && href) {
 }
 ---
 
-<article class="kit-material-card" data-scenario-material data-site={item.site ?? ""} data-content-type={item.contentType}>
+<article class="kit-material-card-slim" data-scenario-material data-site={item.site ?? ""} data-content-type={item.contentType}>
   {embedSrc ? (
     <div class="ratio ratio-16x9 kit-video-embed">
       <iframe src={embedSrc} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
