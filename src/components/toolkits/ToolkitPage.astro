@@ -7,6 +7,7 @@ import "@/src/styles/toolkits.css";
 import ContactCard from "./ContactCard.astro";
 import MediaCoverageList from "./MediaCoverageList.astro";
 import MaterialPreview from "./MaterialPreview.astro";
+import MaterialPreviewSlim from "./MaterialPreviewSlim.astro";
 import UseCaseScenarios from "./UseCaseScenarios.astro";
 
 interface Props {
@@ -176,7 +177,7 @@ const getVideoEmbedSrc = (value?: string): string | undefined => {
         )}
 
         {section.kind === "materials" && (section.items.length ? (
-          <div class="kit-program-grid">{section.items.map((item) => <MaterialPreview item={item} />)}</div>
+          <div class="kit-program-grid">{section.items.map((item) => <MaterialPreviewSlim item={item} />)}</div>
         ) : <p class="kit-copy">{section.emptyLabel}</p>)}
 
         {section.kind === "scenarios" && <UseCaseScenarios section={section} id={getSectionId(section)} />}
