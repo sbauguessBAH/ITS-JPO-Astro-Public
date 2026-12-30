@@ -54,6 +54,14 @@
   background: #ffffff;
 }
 
+.kit-material-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: var(--kit-surface);
+}
+
 .kit-site-card {
   display: flex;
   flex-direction: column;

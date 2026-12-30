@@ -8,7 +8,33 @@ interface Props {
 
 const { item, embed = false } = Astro.props;
 const href = item.href ?? item.downloadHref;
-const image = typeof item.image === "string" ? item.image : item.image?.src;
+const iconsByContentType: Record<string, string> = {
+  image: "fa-image",
+  photo: "fa-image",
+  photos: "fa-image",
+  infographic: "fa-image",
+  video: "fa-video",
+  "video series": "fa-video",
+  "video b-roll": "fa-video",
+  audio: "fa-headphones",
+  podcast: "fa-headphones",
+  "sound bites": "fa-headphones",
+  file: "fa-file",
+  document: "fa-file",
+  factsheet: "fa-file",
+  "fact sheet": "fa-file",
+  "print materials": "fa-file",
+  "talking points": "fa-file",
+  presentation: "fa-file-powerpoint",
+  slides: "fa-file-powerpoint",
+  "webinar materials": "fa-file-powerpoint",
+  "media coverage": "fa-newspaper",
+  "news release": "fa-newspaper",
+  article: "fa-newspaper",
+  website: "fa-globe",
+  "social posts": "fa-comment",
+};
+const iconClass = iconsByContentType[item.contentType.trim().toLowerCase()] ?? "fa-file";
 let embedSrc: string | undefined;
 
 if (embed && item.contentType === "Video" && href) {
@@ -34,7 +60,7 @@ if (embed && item.contentType === "Video" && href) {
     </div>
   ) : (
     <div class="kit-material-icon">
-        <svg href="public\assets\images\toolkits\icons\image_icon.svg" viewBox="0 0 24 24" width="48" height="48"></svg>
+      <i class:list={["fas", iconClass]} aria-hidden="true"></i>
     </div>
   )}
   <div class="kit-material-body">
@@ -44,3 +70,18 @@ if (embed && item.contentType === "Video" && href) {
     {href && item.actionLabel && <a class="kit-material-action" href={href}>{item.actionLabel} &rsaquo;</a>}
   </div>
 </article>
+
+<style>
+  .kit-material-icon {
+    flex-shrink: 0;
+  }
+
+  .kit-material-icon > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+</style>
