@@ -39,7 +39,14 @@ export const navigation: NavigationItem[] = [
         pages: [
           { name: "Home", url: "/news-outreach-tools/newsroom/" },
           { name: "ITS JPO Now Newsletter", url: "/news-outreach-tools/newsroom/newsletter-archive" },
-          { name: "In the News", url: "/news-outreach-tools/newsroom/in-the-news" },
+          {
+            name: "In the News",
+            url: "/news-outreach-tools/newsroom/in-the-news",
+            pages: [
+              { name: "All News", url: "/news-outreach-tools/newsroom/in-the-news" },
+              { name: "NOFO", url: "/news-outreach-tools/newsroom/in-the-news/nofo" },
+            ],
+          },
           { name: "Media Kits", url: "/news-outreach-tools/newsroom/media-kits" },
         ],
       },

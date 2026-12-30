@@ -1,0 +1,182 @@
+---
+import PageLayout from "@/src/layouts/PageLayout.astro";
+import banner from "@/src/assets/images/banners/NTL_Banner.png";
+import archiveData from "@/src/content/news-resources/inthenews/in-the-news-archive.json";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import "@/src/styles/toolkits.css";
+
+type FundingAnnouncement = {
+  title?: string;
+  date?: string;
+  closing_date?: string;
+  desc?: string;
+  url?: string;
+  news_src?: string;
+  image?: string;
+  alt_image?: string;
+};
+
+const thumbnailModules = import.meta.glob<{ default: ImageMetadata }>("/src/assets/images/newsroom/postThumbnails/*", {
+  eager: true,
+});
+
+const resolveThumbnail = (imagePath?: string): ImageMetadata | undefined => {
+  const fileName = imagePath?.split("/").pop();
+  return fileName ? thumbnailModules[`/src/assets/images/newsroom/postThumbnails/${fileName}`]?.default : undefined;
+};
+
+const parsePostedDate = (value?: string): number => {
+  const [month, day, year] = (value ?? "").split("/").map(Number);
+  return month && day && year ? Date.UTC(year, month - 1, day) : 0;
+};
+
+const archiveArticles: FundingAnnouncement[] = archiveData;
+const announcements = archiveArticles
+  .filter((article) => /\bNOFOs?\b|\bNotices? of Funding Opportunit(?:y|ies)\b/i.test(`${article.title ?? ""} ${article.desc ?? ""}`))
+  .sort((first, second) => parsePostedDate(second.date) - parsePostedDate(first.date));
+
+announcements.push({
+  title: "Lorem ipsum NOFO (example)",
+  date: "8/1/2025",
+  closing_date: "9/30/2025",
+  news_src: "Example only",
+  desc: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  image: "newsroom/postThumbnails/Hero-GADC-NOFO.png",
+  alt_image: "Highway interchange with digital graphics, used as a placeholder for this example",
+});
+
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
+const isClosed = (closingDate?: string): boolean => {
+  const closing = parsePostedDate(closingDate);
+  return closing > 0 && closing < today.getTime();
+};
+
+const announcementTitle = (article: FundingAnnouncement): string => {
+  const posted = article.date?.trim() || "Posted date not provided";
+  const closing = article.closing_date?.trim() || "Closing date not provided";
+  return `${posted} to ${closing}: ${article.title?.trim() || "Untitled Announcement"}`;
+};
+---
+
+<PageLayout
+  title="Notices of Funding Opportunity (NOFO)"
+  currentBreadcrumb="NOFO"
+  bannerImage={banner}
+  keywords={["ITS JPO", "NOFO", "funding opportunities", "newsroom"]}
+  description="Notices of Funding Opportunity with posted and closing dates."
+>
+  <Fragment slot="banner">Newsroom</Fragment>
+  <main class="toolkit-page">
+    <h2>Notices of Funding Opportunity (NOFO)</h2>
+    <section class="nofo-list print-materials d-grid kit-thumb-grid kit-document-grid" aria-label="Funding announcements">
+      {announcements.map((article) => {
+        const thumbnail = resolveThumbnail(article.image);
+        const closed = isClosed(article.closing_date);
+
+        return (
+          <article class="nofo-announcement kit-thumb-card kit-thumb-card--document">
+            <div class="kit-thumb-media" style={thumbnail ? `aspect-ratio: ${thumbnail.width} / ${thumbnail.height}` : undefined}>
+              {thumbnail ? (
+                <Image
+                  src={thumbnail}
+                  alt={article.alt_image?.trim() || article.title || "Funding announcement"}
+                  widths={[400, 640, 960]}
+                  sizes="(min-width: 1200px) 400px, (min-width: 768px) 50vw, 100vw"
+                  loading="lazy"
+                />
+              ) : (
+                <div class="kit-thumb-placeholder" aria-hidden="true"><i class="fas fa-file-alt"></i></div>
+              )}
+              {article.closing_date?.trim() && (
+                <span class:list={["nofo-closing-date", { "is-closed": closed }]}>
+                  {closed ? "Closed" : "Closes"} {article.closing_date.trim()}
+                </span>
+              )}
+            </div>
+            <div class="kit-thumb-body">
+              {article.news_src && <p class="nofo-source">{article.news_src}</p>}
+              <h3 class="kit-thumb-title">
+                {article.url ? <a href={article.url}>{announcementTitle(article)}</a> : announcementTitle(article)}
+              </h3>
+              {article.desc && <p class="kit-copy">{article.desc}</p>}
+              {article.url && <a class="kit-thumb-secondary is-link" href={article.url}>View funding opportunity</a>}
+            </div>
+          </article>
+        );
+      })}
+      {!announcements.length && <p>No funding announcements are available.</p>}
+    </section>
+  </main>
+</PageLayout>
+
+<style>
+  .nofo-list {
+    align-items: start;
+  }
+
+  .nofo-announcement {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nofo-announcement .kit-thumb-media {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 3 / 1;
+  }
+
+  .nofo-announcement :global(.kit-thumb-media img) {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .nofo-closing-date {
+    position: absolute;
+    z-index: 1;
+    top: 0.75rem;
+    right: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: #24713e;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .nofo-closing-date.is-closed {
+    background: #f4a340;
+    color: #332005;
+  }
+
+  .nofo-announcement .kit-thumb-placeholder {
+    font-size: 3rem;
+  }
+
+  .nofo-announcement h3 {
+    text-transform: none;
+  }
+
+  .nofo-announcement h3 a {
+    color: inherit;
+    text-underline-offset: 0.16rem;
+  }
+
+  .nofo-announcement .kit-thumb-secondary {
+    white-space: normal;
+  }
+
+  .nofo-source {
+    margin: 0;
+    color: var(--kit-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+</style>
