@@ -91,7 +91,7 @@ const announcementTitle = (article: FundingAnnouncement): string => {
               )}
               {article.closing_date?.trim() && (
                 <span class:list={["nofo-closing-date", { "is-closed": closed }]}>
-                  {closed ? "Closed" : "Closes"} {article.closing_date.trim()}
+                  {closed ? "Closed" : "Open Until:"} {article.closing_date.trim()}
                 </span>
               )}
             </div>
