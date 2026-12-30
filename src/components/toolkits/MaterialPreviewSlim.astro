@@ -13,12 +13,12 @@ const iconsByContentType: Record<string, string> = {
   photo: "fa-image",
   photos: "fa-image",
   infographic: "fa-image",
-  video: "fa-video",
-  "video series": "fa-video",
-  "video b-roll": "fa-video",
-  audio: "fa-headphones",
-  podcast: "fa-headphones",
-  "sound bites": "fa-headphones",
+  video: "fa-file-video",
+  "video series": "fa-file-video",
+  "video b-roll": "fa-file-video",
+  audio: "fa-file-audio",
+  podcast: "fa-file-audio",
+  "sound bites": "fa-file-audio",
   file: "fa-file",
   document: "fa-file",
   factsheet: "fa-file",
@@ -31,7 +31,7 @@ const iconsByContentType: Record<string, string> = {
   "media coverage": "fa-newspaper",
   "news release": "fa-newspaper",
   article: "fa-newspaper",
-  website: "fa-globe",
+  website: "fa-window-maximize",
   "social posts": "fa-comment",
 };
 const iconClass = iconsByContentType[item.contentType.trim().toLowerCase()] ?? "fa-file";
@@ -60,7 +60,7 @@ if (embed && item.contentType === "Video" && href) {
     </div>
   ) : (
     <div class="kit-material-icon">
-      <i class:list={["fas", iconClass]} aria-hidden="true"></i>
+      <i class:list={["far", iconClass]} aria-hidden="true"></i>
     </div>
   )}
   <div class="kit-material-body">
@@ -90,8 +90,8 @@ if (embed && item.contentType === "Video" && href) {
     color: #5d7432;
   }
 
-  .kit-material-icon > .fa-video,
-  .kit-material-icon > .fa-headphones {
+  .kit-material-icon > .fa-file-video,
+  .kit-material-icon > .fa-file-audio {
     color: #ae5f2f;
   }
 
@@ -104,7 +104,7 @@ if (embed && item.contentType === "Video" && href) {
     color: #31516d;
   }
 
-  .kit-material-icon > .fa-globe {
+  .kit-material-icon > .fa-window-maximize {
     color: #0b6f95;
   }
 </style>
